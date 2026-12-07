@@ -4,15 +4,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
-> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI**: dedicated HappyWan and HappyWan Prime endpoints for text-, image- and reference-to-video, **video edit and video extend, with clips up to 45 seconds at 480p to 1080p**, alongside the **Wan 3.0** and **HappyHorse 1.1** model families they build on. This repository is a working Python client, a Node example and copy-paste cURL requests for all of them. MuAPI is asynchronous: every job returns a `request_id`, and you poll for the finished video.
+> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI**: dedicated HappyWan, HappyWan Prime and HappyWan Spicy endpoints for text-, image- and reference-to-video, **video edit and video extend, with clips up to 45 seconds at 480p to 1080p**, alongside the **Wan 3.0** and **HappyHorse 1.1** model families they build on. This repository is a working Python client, a Node example and copy-paste cURL requests for all of them. MuAPI is asynchronous: every job returns a `request_id`, and you poll for the finished video.
 
 ## Related Projects
 
-- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan text, image, reference, edit and extend video (45-second clips, standard and Prime), plus Wan 3 and HappyHorse 1.1.
+- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan text, image, reference, edit and extend video (45-second clips, standard, Prime and Spicy), plus Wan 3 and HappyHorse 1.1.
 - [Wan 3 API](https://muapi.ai/wan-3) — live Wan 3.0 text, image and reference video models.
 - [HappyHorse 1.1 API](https://muapi.ai/happyhorse-1.1) — live text, image, reference and video-edit endpoints with 720p and 1080p tiers.
 - [HappyWan ComfyUI nodes](https://github.com/Anil-matcha/happywan-comfyui), [HappyWan n8n node](https://github.com/Anil-matcha/n8n-nodes-happywan) and [HappyWan MCP server](https://github.com/Anil-matcha/happywan-mcp) — the same HappyWan API workflow in ComfyUI, n8n and MCP clients.
-- [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — high-intensity Wan 3.0 Spicy tier.
+- [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — dedicated `happywan-spicy-*` endpoints (five modes, 15% above standard) plus the Wan 3.0 Spicy tier.
 - [MuAPI API reference](https://muapi.ai/docs/api-reference)
 - [MuAPI API keys](https://muapi.ai/access-keys)
 
@@ -28,6 +28,7 @@ HappyWan combines the Wan family (Alibaba) with HappyHorse: its quality sits bet
 | HappyWan video edit | `happywan-video-edit` |
 | HappyWan video extend (+2-45 s) | `happywan-extend` |
 | HappyWan Prime (same five modes) | `happywan-prime-text-to-video`, `happywan-prime-image-to-video`, `happywan-prime-reference-to-video`, `happywan-prime-video-edit`, `happywan-prime-extend` |
+| HappyWan Spicy (same five modes, +15%) | `happywan-spicy-text-to-video`, `happywan-spicy-image-to-video`, `happywan-spicy-reference-to-video`, `happywan-spicy-video-edit`, `happywan-spicy-extend` |
 | Wan 3.0 text-to-video | `wan3.0-text-to-video` |
 | Wan 3.0 image-to-video | `wan3.0-image-to-video` |
 | Wan 3.0 reference-to-video | `wan3.0-reference-to-video` |
@@ -38,7 +39,23 @@ HappyWan combines the Wan family (Alibaba) with HappyHorse: its quality sits bet
 
 ## HappyWan Spicy & Uncensored HappyWan API (Happy-Wan Spicy)
 
-Looking for an **uncensored HappyWan API** or **HappyWan Spicy API**? On MuAPI, "Spicy" is the high-intensity tier: bolder contrast, stronger motion and more dramatic scenes. The Spicy tier for the HappyWan workflow is **Wan 3.0 Spicy**, live now with text, image and reference inputs (HappyHorse 1.1 has no Spicy tier):
+Looking for an **uncensored HappyWan API** or **HappyWan Spicy API**? On MuAPI, "Spicy" is the high-intensity tier: bolder contrast, stronger motion and more dramatic scenes. The Spicy tier for the HappyWan workflow is the dedicated **HappyWan Spicy** endpoints plus **Wan 3.0 Spicy**, both live now (HappyHorse 1.1 has no Spicy tier):
+
+The dedicated **HappyWan Spicy** endpoints take exactly the same fields as standard HappyWan and cost 15% more ($0.0575 / $0.115 / $0.23 per second at 480p / 720p / 1080p):
+
+| Endpoint | Input |
+| --- | --- |
+| `happywan-spicy-text-to-video` | Text prompt (2-45 s) |
+| `happywan-spicy-image-to-video` | First frame (+ optional last frame) |
+| `happywan-spicy-reference-to-video` | Up to 10 images, 5 videos, 5 audio files |
+| `happywan-spicy-video-edit` | Source video + instruction |
+| `happywan-spicy-extend` | Source video, +2-45 s |
+
+```python
+api.happywan_text_to_video("A neon rooftop chase at night", resolution="720p", duration=10, spicy=True)
+```
+
+The Wan 3.0 Spicy routes remain available as a separate tier:
 
 | Endpoint | Input |
 | --- | --- |
@@ -64,7 +81,7 @@ Use the same submit-and-poll flow as the standard endpoints; only the model rout
 | Resolution | Up to 1080p | 720p or 1080p |
 | Pricing | Pay per second, see [Wan 3 API](https://muapi.ai/wan-3) | $0.14/sec (720p), $0.18/sec (1080p); edits billed on input duration |
 
-**Pricing** is per billed second: HappyWan is $0.05 / $0.10 / $0.20 per second at 480p / 720p / 1080p, and HappyWan Prime is $0.075 / $0.15 / $0.30. Video edit, video extend and reference videos also bill the seconds of the input video (edit and reference-with-video: 2 x the rounded input length, min 2 s, max 45 s; extend: input seconds + new seconds). Audio, reference images and reference audio add no charge. Check the model pages above for current rates.
+**Pricing** is per billed second: HappyWan is $0.05 / $0.10 / $0.20 per second at 480p / 720p / 1080p, HappyWan Prime is $0.075 / $0.15 / $0.30, and HappyWan Spicy is $0.0575 / $0.115 / $0.23 (15% above standard). Video edit, video extend and reference videos also bill the seconds of the input video (edit and reference-with-video: 2 x the rounded input length, min 2 s, max 45 s; extend: input seconds + new seconds). Audio, reference images and reference audio add no charge. Check the model pages above for current rates.
 
 ## HappyWan text, image, reference, edit and extend
 
@@ -80,7 +97,7 @@ job = api.happywan_reference_to_video(
 )
 print(api.wait_for_completion(job["request_id"]))
 
-# Image to video, edit and extend (pass prime=True for HappyWan Prime)
+# Image to video, edit and extend (pass prime=True for HappyWan Prime or spicy=True for HappyWan Spicy)
 api.happywan_image_to_video("https://example.com/first.jpg", prompt="She turns and smiles", last_image="https://example.com/last.jpg")
 api.happywan_video_edit("https://example.com/clip.mp4", "Change the season to winter")
 api.happywan_extend("https://example.com/clip.mp4", prompt="The drone rises to reveal the bay", duration=10)
@@ -101,7 +118,7 @@ curl -X POST "https://api.muapi.ai/api/v1/happywan-reference-to-video" \
 
 ## Features
 
-- HappyWan and HappyWan Prime text-, image-, reference-to-video, video edit and video extend (up to 45-second clips, 480p-1080p).
+- HappyWan, HappyWan Prime and HappyWan Spicy text-, image-, reference-to-video, video edit and video extend (up to 45-second clips, 480p-1080p).
 - Wan 3.0 text-, image- and reference-to-video (reference images, videos and audio).
 - HappyHorse 1.1 text-, image- and reference-to-video, plus natural-language video editing.
 - A reusable Python client with task polling and error handling.
@@ -276,6 +293,7 @@ Base URL: `https://api.muapi.ai/api/v1`
 | HappyWan video edit | `POST /happywan-video-edit` | `prompt`, `video_url` |
 | HappyWan video extend | `POST /happywan-extend` | `video_url` (optional `prompt`, `duration`) |
 | HappyWan Prime | `POST /happywan-prime-{text-to-video,image-to-video,reference-to-video,video-edit,extend}` | same fields as standard |
+| HappyWan Spicy | `POST /happywan-spicy-{text-to-video,image-to-video,reference-to-video,video-edit,extend}` | same fields as standard |
 | Wan 3.0 text-to-video | `POST /wan3.0-text-to-video` | `prompt` |
 | HappyHorse 1.1 text-to-video | `POST /happy-horse-1.1-text-to-video` | `prompt` |
 | HappyHorse 1.1 image-to-video | `POST /happy-horse-1.1-image-to-video` | `images_list` |

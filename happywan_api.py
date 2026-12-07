@@ -1,6 +1,6 @@
 """Small Python client for Wan 3 and HappyHorse 1.1 video generation via MuAPI.
 
-Covers the dedicated HappyWan and HappyWan Prime endpoints (text, image and
+Covers the dedicated HappyWan, HappyWan Prime and HappyWan Spicy endpoints (text, image and
 reference to video, video edit and extend, up to 45-second clips) plus the Wan 3.0 and HappyHorse 1.1 model
 families they build on.
 """
@@ -29,31 +29,34 @@ class HappyWanAPI:
         return response.json()
 
     @staticmethod
-    def _hw_route(mode, prime):
-        return f"happywan-{'prime-' if prime else ''}{mode}"
+    def _hw_route(mode, prime, spicy=False):
+        if prime and spicy:
+            raise ValueError("choose either prime or spicy, not both")
+        tier = "prime-" if prime else "spicy-" if spicy else ""
+        return f"happywan-{tier}{mode}"
 
     @staticmethod
     def _check_duration(duration):
         if duration != -1 and not 2 <= duration <= 45:
             raise ValueError("duration must be -1 (model chooses) or 2-45 seconds")
 
-    def happywan_text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9", audio=True, prime=False):
-        """Submit a HappyWan text-to-video job (2-45 s). Set prime=True for HappyWan Prime."""
+    def happywan_text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9", audio=True, prime=False, spicy=False):
+        """Submit a HappyWan text-to-video job (2-45 s). Set prime=True for HappyWan Prime or spicy=True for HappyWan Spicy (+15%)."""
         self._check_duration(duration)
         return self._submit(
-            self._hw_route("text-to-video", prime),
+            self._hw_route("text-to-video", prime, spicy),
             {"prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio, "audio": audio},
         )
 
-    def happywan_image_to_video(self, image_url, prompt="", last_image=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False):
+    def happywan_image_to_video(self, image_url, prompt="", last_image=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False, spicy=False):
         """Animate a first frame, optionally ending on `last_image` (2-45 s)."""
         self._check_duration(duration)
         payload = {"image_url": image_url, "prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio, "audio": audio}
         if last_image:
             payload["last_image"] = last_image
-        return self._submit(self._hw_route("image-to-video", prime), payload)
+        return self._submit(self._hw_route("image-to-video", prime, spicy), payload)
 
-    def happywan_reference_to_video(self, prompt, images_list=None, videos_list=None, audios_list=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False):
+    def happywan_reference_to_video(self, prompt, images_list=None, videos_list=None, audios_list=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False, spicy=False):
         """Reference-to-video: up to 10 images, 5 videos and 5 audio files (cite as Image1, Video1, Audio1)."""
         images_list, videos_list, audios_list = images_list or [], videos_list or [], audios_list or []
         if not (images_list or videos_list or audios_list):
@@ -65,20 +68,20 @@ class HappyWanAPI:
         for key, value in (("images_list", images_list), ("videos_list", videos_list), ("audios_list", audios_list)):
             if value:
                 payload[key] = value
-        return self._submit(self._hw_route("reference-to-video", prime), payload)
+        return self._submit(self._hw_route("reference-to-video", prime, spicy), payload)
 
-    def happywan_video_edit(self, video_url, prompt, resolution="720p", audio=True, prime=False):
+    def happywan_video_edit(self, video_url, prompt, resolution="720p", audio=True, prime=False, spicy=False):
         """Edit an existing video with a text instruction (output keeps the source length)."""
         return self._submit(
-            self._hw_route("video-edit", prime),
+            self._hw_route("video-edit", prime, spicy),
             {"video_url": video_url, "prompt": prompt, "resolution": resolution, "audio": audio},
         )
 
-    def happywan_extend(self, video_url, prompt="", duration=5, resolution="720p", audio=True, prime=False):
+    def happywan_extend(self, video_url, prompt="", duration=5, resolution="720p", audio=True, prime=False, spicy=False):
         """Continue an existing video for 2-45 more seconds."""
         self._check_duration(duration)
         return self._submit(
-            self._hw_route("extend", prime),
+            self._hw_route("extend", prime, spicy),
             {"video_url": video_url, "prompt": prompt, "duration": duration, "resolution": resolution, "audio": audio},
         )
 
