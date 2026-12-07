@@ -1,7 +1,7 @@
 """Small Python client for Wan 3 and HappyHorse 1.1 video generation via MuAPI.
 
-Covers the dedicated HappyWan endpoints (text, image and reference to video, up
-to 50 references and 45-second clips) plus the Wan 3.0 and HappyHorse 1.1 model
+Covers the dedicated HappyWan and HappyWan Prime endpoints (text, image and
+reference to video, video edit and extend, up to 45-second clips) plus the Wan 3.0 and HappyHorse 1.1 model
 families they build on.
 """
 
@@ -28,35 +28,58 @@ class HappyWanAPI:
         response.raise_for_status()
         return response.json()
 
-    def happywan_text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9"):
-        """Submit a HappyWan text-to-video job (clips up to 45 seconds)."""
-        if not 1 <= duration <= 45:
-            raise ValueError("duration must be at most 45 seconds")
+    @staticmethod
+    def _hw_route(mode, prime):
+        return f"happywan-{'prime-' if prime else ''}{mode}"
+
+    @staticmethod
+    def _check_duration(duration):
+        if duration != -1 and not 2 <= duration <= 45:
+            raise ValueError("duration must be -1 (model chooses) or 2-45 seconds")
+
+    def happywan_text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9", audio=True, prime=False):
+        """Submit a HappyWan text-to-video job (2-45 s). Set prime=True for HappyWan Prime."""
+        self._check_duration(duration)
         return self._submit(
-            "happywan-text-to-video",
-            {"prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio},
+            self._hw_route("text-to-video", prime),
+            {"prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio, "audio": audio},
         )
 
-    def happywan_image_to_video(self, images_list, prompt="", resolution="720p", duration=5, aspect_ratio="16:9"):
-        """Submit a HappyWan image-to-video job (clips up to 45 seconds)."""
-        if not images_list:
-            raise ValueError("images_list must contain at least one image URL")
-        if not 1 <= duration <= 45:
-            raise ValueError("duration must be at most 45 seconds")
+    def happywan_image_to_video(self, image_url, prompt="", last_image=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False):
+        """Animate a first frame, optionally ending on `last_image` (2-45 s)."""
+        self._check_duration(duration)
+        payload = {"image_url": image_url, "prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio, "audio": audio}
+        if last_image:
+            payload["last_image"] = last_image
+        return self._submit(self._hw_route("image-to-video", prime), payload)
+
+    def happywan_reference_to_video(self, prompt, images_list=None, videos_list=None, audios_list=None, resolution="720p", duration=5, aspect_ratio="adaptive", audio=True, prime=False):
+        """Reference-to-video: up to 10 images, 5 videos and 5 audio files (cite as Image1, Video1, Audio1)."""
+        images_list, videos_list, audios_list = images_list or [], videos_list or [], audios_list or []
+        if not (images_list or videos_list or audios_list):
+            raise ValueError("Provide at least one reference image, video or audio URL")
+        if len(images_list) > 10 or len(videos_list) > 5 or len(audios_list) > 5:
+            raise ValueError("Limits: 10 images, 5 videos, 5 audio files")
+        self._check_duration(duration)
+        payload = {"prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio, "audio": audio}
+        for key, value in (("images_list", images_list), ("videos_list", videos_list), ("audios_list", audios_list)):
+            if value:
+                payload[key] = value
+        return self._submit(self._hw_route("reference-to-video", prime), payload)
+
+    def happywan_video_edit(self, video_url, prompt, resolution="720p", audio=True, prime=False):
+        """Edit an existing video with a text instruction (output keeps the source length)."""
         return self._submit(
-            "happywan-image-to-video",
-            {"images_list": images_list, "prompt": prompt, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio},
+            self._hw_route("video-edit", prime),
+            {"video_url": video_url, "prompt": prompt, "resolution": resolution, "audio": audio},
         )
 
-    def happywan_reference_to_video(self, prompt, images_list, resolution="720p", duration=5, aspect_ratio="16:9"):
-        """Submit a HappyWan reference-to-video job (up to 50 references, clips up to 45 seconds)."""
-        if not images_list or len(images_list) > 50:
-            raise ValueError("images_list must contain between 1 and 50 reference URLs")
-        if not 1 <= duration <= 45:
-            raise ValueError("duration must be at most 45 seconds")
+    def happywan_extend(self, video_url, prompt="", duration=5, resolution="720p", audio=True, prime=False):
+        """Continue an existing video for 2-45 more seconds."""
+        self._check_duration(duration)
         return self._submit(
-            "happywan-reference-to-video",
-            {"prompt": prompt, "images_list": images_list, "resolution": resolution, "duration": duration, "aspect_ratio": aspect_ratio},
+            self._hw_route("extend", prime),
+            {"video_url": video_url, "prompt": prompt, "duration": duration, "resolution": resolution, "audio": audio},
         )
 
     def wan_text_to_video(self, prompt, resolution="720p", duration=5):
