@@ -1,6 +1,6 @@
 """Small Python client for Wan 3 and HappyHorse 1.1 video generation via MuAPI.
 
-Covers the dedicated HappyWan, HappyWan Prime and HappyWan Spicy endpoints (text, image and
+Covers the dedicated HappyWan, HappyWan Prime, HappyWan Spicy and HappyWan Prime Spicy endpoints (text, image and
 reference to video, video edit and extend, up to 45-second clips) plus the Wan 3.0 and HappyHorse 1.1 model
 families they build on.
 """
@@ -30,9 +30,8 @@ class HappyWanAPI:
 
     @staticmethod
     def _hw_route(mode, prime, spicy=False):
-        if prime and spicy:
-            raise ValueError("choose either prime or spicy, not both")
-        tier = "prime-" if prime else "spicy-" if spicy else ""
+        # prime=True + spicy=True selects the HappyWan Prime Spicy tier (happywan-prime-spicy-*)
+        tier = "prime-spicy-" if prime and spicy else "prime-" if prime else "spicy-" if spicy else ""
         return f"happywan-{tier}{mode}"
 
     @staticmethod
@@ -41,7 +40,7 @@ class HappyWanAPI:
             raise ValueError("duration must be -1 (model chooses) or 2-45 seconds")
 
     def happywan_text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9", audio=True, prime=False, spicy=False):
-        """Submit a HappyWan text-to-video job (2-45 s). Set prime=True for HappyWan Prime or spicy=True for HappyWan Spicy (+15%)."""
+        """Submit a HappyWan text-to-video job (2-45 s). Set prime=True for HappyWan Prime, spicy=True for HappyWan Spicy (+15%), or both for HappyWan Prime Spicy (Prime +15%)."""
         self._check_duration(duration)
         return self._submit(
             self._hw_route("text-to-video", prime, spicy),
