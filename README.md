@@ -82,7 +82,7 @@ Use the same submit-and-poll flow as the standard endpoints; only the model rout
 | Resolution | Up to 1080p | 720p or 1080p |
 | Pricing | Pay per second, see [Wan 3 API](https://muapi.ai/wan-3) | $0.14/sec (720p), $0.18/sec (1080p); edits billed on input duration |
 
-**Pricing** is per billed second: HappyWan is $0.05 / $0.10 / $0.20 per second at 480p / 720p / 1080p, HappyWan Prime is $0.075 / $0.15 / $0.30, HappyWan Spicy is $0.0575 / $0.115 / $0.23 (15% above standard), and HappyWan Prime Spicy is $0.08625 / $0.1725 / $0.345 (15% above Prime). Video edit, video extend and reference videos also bill the seconds of the input video (edit and reference-with-video: 2 x the rounded input length, min 2 s, max 45 s; extend: input seconds + new seconds). Audio, reference images and reference audio add no charge. Check the model pages above for current rates.
+**Pricing** is per billed second: HappyWan is $0.05 / $0.10 / $0.20 per second at 480p / 720p / 1080p, HappyWan Prime is $0.075 / $0.15 / $0.30 (and $0.55 at 4K SDR, $0.633 at 4K HDR), HappyWan Spicy is $0.0575 / $0.115 / $0.23 (15% above standard), and HappyWan Prime Spicy is $0.08625 / $0.1725 / $0.345 (15% above Prime; $0.6325 at 4K SDR, $0.728 at 4K HDR). Video edit, video extend and reference videos also bill the seconds of the input video (edit and reference-with-video: 2 x the rounded input length, min 2 s, max 45 s; extend: input seconds + new seconds). Audio, reference images and reference audio add no charge. Check the model pages above for current rates.
 
 ## HappyWan text, image, reference, edit and extend
 
@@ -117,9 +117,25 @@ curl -X POST "https://api.muapi.ai/api/v1/happywan-reference-to-video" \
   }'
 ```
 
+## HappyWan Prime 4K: SDR and HDR
+
+HappyWan Prime and HappyWan Prime Spicy now output **4K**, in both **SDR** and **HDR**. Set `resolution="4K"` on any `happywan-prime-*` or `happywan-prime-spicy-*` endpoint and choose `dynamic_range` (`"sdr"` by default, or `"hdr"`). HDR is available at 4K only and returns a 10-bit H.265 (HEVC) MP4 with BT.2020 / PQ colour. At 4K, text-to-video and reference-to-video also accept the `UHD` (3840x2160) and `DCI` (4096x2160) aspect ratios; first/last-frame image-to-video does not, so use `adaptive` there. Standard HappyWan and standard HappyWan Spicy stay at 480p-1080p.
+
+| Tier at 4K | SDR | HDR |
+| --- | --- | --- |
+| HappyWan Prime | $0.55 / sec | $0.633 / sec |
+| HappyWan Prime Spicy | $0.6325 / sec | $0.728 / sec |
+
+```python
+api.happywan_text_to_video(
+    "A sailboat at sunrise, strong highlights on the water",
+    resolution="4K", dynamic_range="hdr", aspect_ratio="UHD", duration=5, prime=True,
+)
+```
+
 ## Features
 
-- HappyWan, HappyWan Prime, HappyWan Spicy and HappyWan Prime Spicy text-, image-, reference-to-video, video edit and video extend (up to 45-second clips, 480p-1080p).
+- HappyWan, HappyWan Prime, HappyWan Spicy and HappyWan Prime Spicy text-, image-, reference-to-video, video edit and video extend (up to 45-second clips, 480p-1080p; 4K SDR and HDR on HappyWan Prime and Prime Spicy).
 - Wan 3.0 text-, image- and reference-to-video (reference images, videos and audio).
 - HappyHorse 1.1 text-, image- and reference-to-video, plus natural-language video editing.
 - A reusable Python client with task polling and error handling.
