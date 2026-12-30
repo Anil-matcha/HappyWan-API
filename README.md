@@ -8,6 +8,7 @@
 
 ## Related Projects
 
+- [HappyWan Spicy API on Hugging Face](https://huggingface.co/Muapi/HappyWan-Spicy-API)
 - [HappyWan API on Hugging Face](https://huggingface.co/Muapi/HappyWan-API) — model card, pricing and OpenAPI file
 - [Vidu-Spicy-API](https://github.com/Anil-matcha/Vidu-Spicy-API) — Vidu Q4 Spicy and Q3 Spicy video examples in Python, curl and JavaScript.
 - [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan text, image, reference, edit and extend video (45-second clips, standard, Prime and Spicy), plus Wan 3 and HappyHorse 1.1.
