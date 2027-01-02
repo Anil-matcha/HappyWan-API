@@ -6,6 +6,21 @@
 
 > **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI**: dedicated HappyWan, HappyWan Prime, HappyWan Spicy and HappyWan Prime Spicy endpoints for text-, image- and reference-to-video, **video edit and video extend, with clips up to 45 seconds at 480p to 1080p**, alongside the **Wan 3.0** and **HappyHorse 1.1** model families they build on. This repository is a working Python client, a Node example and copy-paste cURL requests for all of them. MuAPI is asynchronous: every job returns a `request_id`, and you poll for the finished video.
 
+<!-- packages:start -->
+## 📦 Install
+
+| Model | Use | Install |
+| --- | --- | --- |
+| HappyWan | JavaScript / TypeScript | [`npm install happywan-api`](https://www.npmjs.com/package/happywan-api) |
+| HappyWan | n8n | community node [`n8n-nodes-happywan-api`](https://www.npmjs.com/package/n8n-nodes-happywan-api) |
+| HappyWan Prime | JavaScript / TypeScript | [`npm install happywan-prime-api`](https://www.npmjs.com/package/happywan-prime-api) |
+| HappyWan Prime | n8n | community node [`n8n-nodes-happywan-prime-api`](https://www.npmjs.com/package/n8n-nodes-happywan-prime-api) |
+| HappyWan Spicy | JavaScript / TypeScript | [`npm install happywan-spicy-api`](https://www.npmjs.com/package/happywan-spicy-api) |
+| HappyWan Spicy | n8n | community node [`n8n-nodes-happywan-spicy-api`](https://www.npmjs.com/package/n8n-nodes-happywan-spicy-api) |
+
+These call MuAPI's hosted API, which needs a [key](https://muapi.ai/access-keys); every run is billed.
+<!-- packages:end -->
+
 ## Related Projects
 
 - [HappyWan Spicy API on Hugging Face](https://huggingface.co/Muapi/HappyWan-Spicy-API)
